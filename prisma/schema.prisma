@@ -1,0 +1,100 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+model Shop {
+  id          String      @id @default(cuid())
+  shop        String      @unique
+  accessToken String
+  createdAt   DateTime    @default(now())
+  operations  Operation[]
+  settings    Settings?
+}
+
+model Operation {
+  id          String          @id @default(cuid())
+  shopId      String
+  name        String?
+  filters     Json?
+  scheduledAt DateTime?
+  revertAt    DateTime?
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime        @default(now())
+  payload     Json?
+  type        OperationType
+  status      OperationStatus
+  shop        Shop            @relation(fields: [shopId], references: [id])
+  items       OperationItem[]
+
+  @@index([shopId])
+  @@index([status])
+  @@index([scheduledAt])
+}
+
+model OperationItem {
+  id                String    @id @default(cuid())
+  operationId       String
+  productId         String
+  variantId         String
+  oldPrice          Decimal
+  newPrice          Decimal
+  oldCompareAtPrice Decimal?
+  newCompareAtPrice Decimal?
+  status            String
+  error             String?
+  operation         Operation @relation(fields: [operationId], references: [id])
+}
+
+model Settings {
+  id       String @id @default(cuid())
+  shopId   String @unique
+  timeZone String
+  shop     Shop   @relation(fields: [shopId], references: [id])
+}
+
+enum OperationType {
+  PRICE_UPDATE
+  DISCOUNT
+  RESTORE
+}
+
+enum OperationStatus {
+  PENDING
+  SCHEDULED
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELED
+}
