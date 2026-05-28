@@ -37,7 +37,7 @@ interface ProductsQueryResponse {
 export async function getProducts(admin: AdminApiContext) {
   const response = await admin.graphql(`
     query getProducts {
-      products(first:10) {
+      products(first:10, query:"status:active") {
         edges {
           node {
             title
