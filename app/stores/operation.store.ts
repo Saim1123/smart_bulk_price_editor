@@ -8,9 +8,9 @@ import {
   ProductStatus,
   RevertTime,
   StartTime,
+  CompareAtEditMethod,
+  CompareAtPriceAction,
 } from "app/types";
-
-type PricePreviewMap = Record<string, number>;
 
 type ProductStatusChoiceListTarget = EventTarget & {
   values: ProductStatus[];
@@ -24,11 +24,19 @@ type StartTimeChoiceListTarget = EventTarget & {
   values: StartTime[];
 };
 
+type CompareAtPriceActionChoiceListTarget = EventTarget & {
+  values: CompareAtPriceAction[];
+};
+
 type OperationStore = {
   operationName: string;
   fieldName: Field;
   priceValue: string;
   productStatus: ProductStatus;
+
+  changeCompareAtPrice: CompareAtPriceAction;
+  compareAtPriceEditMethod: CompareAtEditMethod;
+  compareAtPriceValue: string;
 
   addTagInput: string;
   removeTagInput: string;
@@ -61,6 +69,10 @@ type OperationStore = {
 
   setEditMethod: (method: EditMethod) => void;
 
+  setChangeCompareAtPrice: (value: CompareAtPriceAction) => void;
+  setCompareAtPriceEditMethod: (method: CompareAtEditMethod) => void;
+  setCompareAtPriceValue: (value: string) => void;
+
   onOperationNameChange: (event: CallbackEvent<"s-text-field">) => void;
 
   onFieldChange: (event: CallbackEvent<"s-select">) => void;
@@ -81,6 +93,9 @@ type OperationStore = {
   onRevertTimeChange: (event: CallbackEvent<"s-checkbox">) => void;
 
   onEditMethodChange: (event: CallbackEvent<"s-select">) => void;
+
+  onChangeCompareAtPriceChange: (event: CallbackEvent<"s-choice-list">) => void;
+  onCompareAtPriceEditMethodChange: (event: CallbackEvent<"s-select">) => void;
 };
 
 export const useOperationStore = create<OperationStore>((set, get) => ({
@@ -102,6 +117,10 @@ export const useOperationStore = create<OperationStore>((set, get) => ({
   revertTime: "false",
 
   editMethod: "decreaseByPercentage",
+
+  changeCompareAtPrice: "dontChange",
+  compareAtPriceEditMethod: "decreaseByPercentage",
+  compareAtPriceValue: "",
 
   setOperationName: (value) => set({ operationName: value }),
 
@@ -126,6 +145,11 @@ export const useOperationStore = create<OperationStore>((set, get) => ({
   setRevertTime: (value) => set({ revertTime: value }),
 
   setEditMethod: (method) => set({ editMethod: method }),
+
+  setChangeCompareAtPrice: (value) => set({ changeCompareAtPrice: value }),
+  setCompareAtPriceEditMethod: (method) =>
+    set({ compareAtPriceEditMethod: method }),
+  setCompareAtPriceValue: (value) => set({ compareAtPriceValue: value }),
 
   onOperationNameChange: (event) => {
     const value = (event.target as HTMLInputElement).value;
@@ -220,6 +244,22 @@ export const useOperationStore = create<OperationStore>((set, get) => ({
 
     set({
       editMethod: target.value as EditMethod,
+    });
+  },
+
+  onChangeCompareAtPriceChange: (event) => {
+    const target = event.target as CompareAtPriceActionChoiceListTarget;
+
+    set({
+      changeCompareAtPrice: target.values[0],
+    });
+  },
+
+  onCompareAtPriceEditMethodChange: (event) => {
+    const target = event.target as HTMLSelectElement;
+
+    set({
+      compareAtPriceEditMethod: target.value as CompareAtEditMethod,
     });
   },
 }));

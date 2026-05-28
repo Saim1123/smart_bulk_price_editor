@@ -33,6 +33,25 @@ export function FieldEditorSection() {
     (state) => state.onEditMethodChange,
   );
 
+  const changeCompareAtPrice = useOperationStore(
+    (state) => state.changeCompareAtPrice,
+  );
+  const compareAtPriceEditMethod = useOperationStore(
+    (state) => state.compareAtPriceEditMethod,
+  );
+  const compareAtPriceValue = useOperationStore(
+    (state) => state.compareAtPriceValue,
+  );
+  const setCompareAtPriceValue = useOperationStore(
+    (state) => state.setCompareAtPriceValue,
+  );
+  const onChangeCompareAtPriceChange = useOperationStore(
+    (state) => state.onChangeCompareAtPriceChange,
+  );
+  const onCompareAtPriceEditMethodChange = useOperationStore(
+    (state) => state.onCompareAtPriceEditMethodChange,
+  );
+
   return (
     <s-section slot="aside">
       <s-heading>Field to edit</s-heading>
@@ -90,9 +109,7 @@ export function FieldEditorSection() {
                 key={`tag-${index}`}
                 removable
                 onRemove={() =>
-                  setAddTags((prev: string[]) =>
-                    prev.filter((val) => val !== tag),
-                  )
+                  setAddTags(addTags.filter((val) => val !== tag))
                 }
               >
                 {tag}
@@ -128,7 +145,7 @@ export function FieldEditorSection() {
                 key={`tag-${index}`}
                 removable
                 onRemove={() =>
-                  setRemoveTags((prev) => prev.filter((val) => val !== tag))
+                  setRemoveTags(removeTags.filter((val) => val !== tag))
                 }
               >
                 {tag}
@@ -155,18 +172,28 @@ export function FieldEditorSection() {
             <s-option value="increaseByAmout">Increase by amount</s-option>
           </s-select>
 
-          {editMethod === "decreaseByPercentage" && (
+          {editMethod && (
             <s-number-field
               label="Value"
               value={priceValue}
-              onChange={(event) => {
+              onInput={(event) => {
                 const value = (event.target as HTMLInputElement).value;
                 setPriceValue(value);
               }}
               min={0}
-              max={100}
+              max={
+                editMethod === "decreaseByPercentage" ||
+                editMethod === "increaseByPercentage"
+                  ? 100
+                  : undefined
+              }
               step={1}
-              prefix="%"
+              prefix={
+                editMethod === "decreaseByPercentage" ||
+                editMethod === "increaseByPercentage"
+                  ? "%"
+                  : "$"
+              }
             />
           )}
 
@@ -175,10 +202,62 @@ export function FieldEditorSection() {
           <s-stack gap="base">
             <s-heading>Compare at price</s-heading>
 
-            <s-choice-list values={[""]} onChange={() => {}}>
-              <s-choice value="">Don&apos;t change compare-at price</s-choice>
-              <s-choice value="">Set the compare-at price</s-choice>
+            <s-choice-list
+              name="changeCompareAtPrice"
+              values={[changeCompareAtPrice]}
+              onChange={onChangeCompareAtPriceChange}
+            >
+              <s-choice value="dontChange">Don&apos;t change compare-at price</s-choice>
+              <s-choice value="change">Set the compare-at price</s-choice>
             </s-choice-list>
+
+            {changeCompareAtPrice === "change" && (
+              <s-stack gap="base">
+                <s-select
+                  label="Edit method"
+                  value={compareAtPriceEditMethod}
+                  onChange={onCompareAtPriceEditMethodChange}
+                >
+                  <s-option value="decreaseByPercentage">
+                    Decrease by percentage
+                  </s-option>
+                  <s-option value="increaseByPercentage">
+                    Increase by percentage
+                  </s-option>
+                  <s-option value="fixedPrice">Set to fix value</s-option>
+                  <s-option value="decreaseByAmout">Decrease by amount</s-option>
+                  <s-option value="increaseByAmout">Increase by amount</s-option>
+                  <s-option value="setCompareAtPriceAsCurrentPrice">
+                    Set compare at price as current price
+                  </s-option>
+                </s-select>
+
+                {compareAtPriceEditMethod !== "setCompareAtPriceAsCurrentPrice" && (
+                  <s-number-field
+                    label="Value"
+                    value={compareAtPriceValue}
+                    onInput={(event) => {
+                      const value = (event.target as HTMLInputElement).value;
+                      setCompareAtPriceValue(value);
+                    }}
+                    min={0}
+                    max={
+                      compareAtPriceEditMethod === "decreaseByPercentage" ||
+                      compareAtPriceEditMethod === "increaseByPercentage"
+                        ? 100
+                        : undefined
+                    }
+                    step={1}
+                    prefix={
+                      compareAtPriceEditMethod === "decreaseByPercentage" ||
+                      compareAtPriceEditMethod === "increaseByPercentage"
+                        ? "%"
+                        : "$"
+                    }
+                  />
+                )}
+              </s-stack>
+            )}
           </s-stack>
         </s-stack>
       )}

@@ -2,7 +2,23 @@ import React from "react";
 
 import { PreviewSectionProps } from "../sections/preview_section";
 
+import { useOperationStore } from "app/stores/operation.store";
+import { calculatePrice, calculateCompareAtPrice } from "app/utils/calculate_price";
+
 export function PriceTable({ products }: PreviewSectionProps) {
+  const priceValue = useOperationStore((state) => state.priceValue);
+  const editMethod = useOperationStore((state) => state.editMethod);
+
+  const changeCompareAtPrice = useOperationStore(
+    (state) => state.changeCompareAtPrice,
+  );
+  const compareAtPriceEditMethod = useOperationStore(
+    (state) => state.compareAtPriceEditMethod,
+  );
+  const compareAtPriceValue = useOperationStore(
+    (state) => state.compareAtPriceValue,
+  );
+
   return (
     <s-section padding="none">
       <s-scroll-box overflow="auto auto">
@@ -77,7 +93,13 @@ export function PriceTable({ products }: PreviewSectionProps) {
                         </s-table-cell>
                         <s-table-cell>
                           <span style={{ whiteSpace: "nowrap" }}>
-                            {simpleVariant?.price ?? ""}
+                            {simpleVariant?.price
+                              ? calculatePrice(
+                                  simpleVariant.price,
+                                  priceValue,
+                                  editMethod,
+                                )
+                              : ""}
                           </span>
                         </s-table-cell>
                         <s-table-cell>
@@ -91,13 +113,16 @@ export function PriceTable({ products }: PreviewSectionProps) {
                           </span>
                         </s-table-cell>
                         <s-table-cell>
-                          <span
-                            style={{
-                              whiteSpace: "nowrap",
-                              textDecorationLine: "line-through",
-                            }}
-                          >
-                            {simpleVariant?.compareAtPrice ?? ""}
+                          <span style={{ whiteSpace: "nowrap" }}>
+                            {simpleVariant
+                              ? calculateCompareAtPrice(
+                                  simpleVariant.compareAtPrice,
+                                  simpleVariant.price,
+                                  changeCompareAtPrice,
+                                  compareAtPriceEditMethod,
+                                  compareAtPriceValue,
+                                )
+                              : ""}
                           </span>
                         </s-table-cell>
                       </>
@@ -131,17 +156,32 @@ export function PriceTable({ products }: PreviewSectionProps) {
                         </s-table-cell>
                         <s-table-cell>
                           <span style={{ whiteSpace: "nowrap" }}>
-                            {variant.price}
+                            {calculatePrice(
+                              variant.price,
+                              priceValue,
+                              editMethod,
+                            )}
                           </span>
                         </s-table-cell>
                         <s-table-cell>
-                          <span style={{ whiteSpace: "nowrap" }}>
+                          <span
+                            style={{
+                              whiteSpace: "nowrap",
+                              textDecorationLine: "line-through",
+                            }}
+                          >
                             {variant.compareAtPrice}
                           </span>
                         </s-table-cell>
                         <s-table-cell>
                           <span style={{ whiteSpace: "nowrap" }}>
-                            {variant.compareAtPrice}
+                            {calculateCompareAtPrice(
+                              variant.compareAtPrice,
+                              variant.price,
+                              changeCompareAtPrice,
+                              compareAtPriceEditMethod,
+                              compareAtPriceValue,
+                            )}
                           </span>
                         </s-table-cell>
                       </s-table-row>
