@@ -14,7 +14,7 @@ export function OperationNameSection() {
         label="Operation name"
         labelAccessibilityVisibility="exclusive"
         value={operationName}
-        onChange={onOperationNameChange}
+        onInput={onOperationNameChange}
         placeholder="New operation"
         required
       />
