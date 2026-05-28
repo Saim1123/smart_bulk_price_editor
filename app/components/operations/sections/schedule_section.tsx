@@ -5,10 +5,18 @@ export function ScheduleSection() {
   const onStartTimeChange = useOperationStore(
     (state) => state.onStartTimeChange,
   );
+  const scheduledDate = useOperationStore((state) => state.scheduledDate);
+  const onScheduledDateChange = useOperationStore(
+    (state) => state.onScheduledDateChange,
+  );
 
   const revertTime = useOperationStore((state) => state.revertTime);
   const onRevertTimeChange = useOperationStore(
     (state) => state.onRevertTimeChange,
+  );
+  const revertDate = useOperationStore((state) => state.revertDate);
+  const onRevertDateChange = useOperationStore(
+    (state) => state.onRevertDateChange,
   );
 
   return (
@@ -30,13 +38,17 @@ export function ScheduleSection() {
               <s-date-field
                 label="Schedule date"
                 labelAccessibilityVisibility="exclusive"
+                value={scheduledDate}
+                onChange={onScheduledDateChange}
+                onInput={onScheduledDateChange}
               />
               <s-date-picker
                 type="single"
                 name="appointment-date"
                 disallow="past"
-                allow="2024-06-01--2024-06-31"
-                view="2024-06"
+                value={scheduledDate}
+                view={scheduledDate.slice(0, 7) || "2026-06"}
+                onChange={onScheduledDateChange}
               />
             </s-stack>
           )}
@@ -54,13 +66,17 @@ export function ScheduleSection() {
               <s-date-field
                 label="Schedule date"
                 labelAccessibilityVisibility="exclusive"
+                value={revertDate}
+                onChange={onRevertDateChange}
+                onInput={onRevertDateChange}
               />
               <s-date-picker
                 type="single"
                 name="appointment-date"
                 disallow="past"
-                allow="2024-06-01--2024-06-31"
-                view="2024-06"
+                value={revertDate}
+                view={revertDate.slice(0, 7) || "2026-06"}
+                onChange={onRevertDateChange}
               />
             </s-stack>
           )}

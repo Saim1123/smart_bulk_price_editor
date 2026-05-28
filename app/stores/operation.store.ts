@@ -24,6 +24,11 @@ type StartTimeChoiceListTarget = EventTarget & {
   values: StartTime[];
 };
 
+type DateFieldTarget = EventTarget & {
+  value?: string;
+  values?: string[];
+};
+
 type CompareAtPriceActionChoiceListTarget = EventTarget & {
   values: CompareAtPriceAction[];
 };
@@ -47,7 +52,9 @@ type OperationStore = {
   scope: ProductScope;
 
   startTime: StartTime;
+  scheduledDate: string;
   revertTime: RevertTime;
+  revertDate: string;
 
   editMethod: EditMethod;
 
@@ -65,7 +72,9 @@ type OperationStore = {
   setScope: (scope: ProductScope) => void;
 
   setStartTime: (time: StartTime) => void;
+  setScheduledDate: (value: string) => void;
   setRevertTime: (value: RevertTime) => void;
+  setRevertDate: (value: string) => void;
 
   setEditMethod: (method: EditMethod) => void;
 
@@ -89,8 +98,14 @@ type OperationStore = {
   onScopeChange: (event: CallbackEvent<"s-choice-list">) => void;
 
   onStartTimeChange: (event: CallbackEvent<"s-choice-list">) => void;
+  onScheduledDateChange: (
+    event: CallbackEvent<"s-date-field"> | CallbackEvent<"s-date-picker">,
+  ) => void;
 
   onRevertTimeChange: (event: CallbackEvent<"s-checkbox">) => void;
+  onRevertDateChange: (
+    event: CallbackEvent<"s-date-field"> | CallbackEvent<"s-date-picker">,
+  ) => void;
 
   onEditMethodChange: (event: CallbackEvent<"s-select">) => void;
 
@@ -113,8 +128,10 @@ export const useOperationStore = create<OperationStore>((set, get) => ({
   scope: "allProducts",
 
   startTime: "now",
+  scheduledDate: "",
 
   revertTime: "false",
+  revertDate: "",
 
   editMethod: "decreaseByPercentage",
 
@@ -141,8 +158,10 @@ export const useOperationStore = create<OperationStore>((set, get) => ({
   setScope: (scope) => set({ scope }),
 
   setStartTime: (time) => set({ startTime: time }),
+  setScheduledDate: (value) => set({ scheduledDate: value }),
 
   setRevertTime: (value) => set({ revertTime: value }),
+  setRevertDate: (value) => set({ revertDate: value }),
 
   setEditMethod: (method) => set({ editMethod: method }),
 
@@ -231,11 +250,29 @@ export const useOperationStore = create<OperationStore>((set, get) => ({
     });
   },
 
+  onScheduledDateChange: (event) => {
+    const target = event.target as DateFieldTarget;
+    const value = target.value ?? target.values?.[0] ?? "";
+
+    set({
+      scheduledDate: value,
+    });
+  },
+
   onRevertTimeChange: (event) => {
     const target = event.target as HTMLInputElement;
 
     set({
       revertTime: target.checked ? "true" : "false",
+    });
+  },
+
+  onRevertDateChange: (event) => {
+    const target = event.target as DateFieldTarget;
+    const value = target.value ?? target.values?.[0] ?? "";
+
+    set({
+      revertDate: value,
     });
   },
 
