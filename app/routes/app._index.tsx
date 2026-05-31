@@ -1,62 +1,65 @@
-import type {
-  ActionFunctionArgs,
-  HeadersFunction,
-  LoaderFunctionArgs,
-} from "react-router";
+import type { HeadersFunction, LoaderFunctionArgs } from "react-router";
+import { useLoaderData } from "react-router";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 
 import { ensureShop } from "app/lib/auth.server";
+import { getShop } from "app/db/shop.server";
+import {
+  getOperationOverview,
+  getOperationsByShopId,
+} from "app/db/operations.server";
+
+import { HomeHero } from "app/components/home/home_hero";
+import { HomeMetrics } from "app/components/home/home_metrics";
+import { HomeOperationsTable } from "app/components/home/home_operations_table";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  await ensureShop(request);
+  const { session } = await ensureShop(request);
+  const shop = await getShop(session.shop);
 
-  return null;
-};
+  if (!shop) {
+    return {
+      overview: {
+        total: 0,
+        completed: 0,
+        reverted: 0,
+        scheduled: 0,
+      },
+      operations: [],
+      generatedAt: new Date().toISOString(),
+    };
+  }
 
-export const action = async ({ request }: ActionFunctionArgs) => {
-  await ensureShop(request);
+  const [overview, operations] = await Promise.all([
+    getOperationOverview(shop.id),
+    getOperationsByShopId(shop.id),
+  ]);
 
-  return null;
+  return {
+    overview,
+    operations,
+    generatedAt: new Date().toISOString(),
+  };
 };
 
 export default function Index() {
+  const { overview, operations } = useLoaderData<typeof loader>();
+
   return (
     <s-page heading="Smart Bulk Price Editor">
-      <s-button slot="primary-action" onClick={() => {}}>
+      <s-button
+        slot="primary-action"
+        href="/app/operations/new"
+        variant="primary"
+      >
         Create new operation
       </s-button>
 
-      <s-section>
-        <s-grid gridTemplateColumns="1fr 1fr 1fr 1fr">
-          <s-box>
-            <s-box>
-              <s-heading>Scheduled</s-heading>
-            </s-box>
-            <s-text type="strong">12</s-text>
-          </s-box>
+      <HomeHero />
 
-          <s-box>
-            <s-box>
-              <s-heading>Running</s-heading>
-            </s-box>
-            <s-text type="strong">3</s-text>
-          </s-box>
+      <HomeMetrics overview={overview} />
 
-          <s-box>
-            <s-box>
-              <s-heading>Products affected</s-heading>
-            </s-box>
-            <s-text type="strong">154</s-text>
-          </s-box>
-
-          <s-box>
-            <s-box>
-              <s-heading>Last completed</s-heading>
-            </s-box>
-            <s-text type="strong">2h ago</s-text>
-          </s-box>
-        </s-grid>
-      </s-section>
+      <HomeOperationsTable operations={operations} />
     </s-page>
   );
 }

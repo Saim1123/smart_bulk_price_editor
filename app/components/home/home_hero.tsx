@@ -1,0 +1,21 @@
+export function HomeHero() {
+  return (
+    <s-section>
+      <s-grid
+        gridTemplateColumns="minmax(0, 2fr) minmax(240px, 1fr)"
+        gap="large"
+      >
+        <s-stack gap="small">
+          <s-heading>Smart Bulk Price Editor</s-heading>
+          <s-paragraph>
+            Create scheduled price changes, monitor completed jobs, and see
+            which operations have already been reverted from one place.
+          </s-paragraph>
+          <s-button href="/app/operations/new" variant="primary">
+            Create new operation
+          </s-button>
+        </s-stack>
+      </s-grid>
+    </s-section>
+  );
+}
