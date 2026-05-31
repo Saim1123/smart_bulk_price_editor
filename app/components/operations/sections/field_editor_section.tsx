@@ -1,6 +1,13 @@
 import { useOperationStore } from "app/stores/operation.store";
 
-export function FieldEditorSection() {
+type FieldEditorSectionProps = {
+  errors?: {
+    priceValue?: string;
+    compareAtPriceValue?: string;
+  };
+};
+
+export function FieldEditorSection({ errors = {} }: FieldEditorSectionProps) {
   const fieldName = useOperationStore((state) => state.fieldName);
   const onFieldChange = useOperationStore((state) => state.onFieldChange);
 
@@ -194,6 +201,7 @@ export function FieldEditorSection() {
                   ? "%"
                   : "$"
               }
+              error={errors.priceValue}
             />
           )}
 
@@ -207,7 +215,9 @@ export function FieldEditorSection() {
               values={[changeCompareAtPrice]}
               onChange={onChangeCompareAtPriceChange}
             >
-              <s-choice value="dontChange">Don&apos;t change compare-at price</s-choice>
+              <s-choice value="dontChange">
+                Don&apos;t change compare-at price
+              </s-choice>
               <s-choice value="change">Set the compare-at price</s-choice>
             </s-choice-list>
 
@@ -225,14 +235,19 @@ export function FieldEditorSection() {
                     Increase by percentage
                   </s-option>
                   <s-option value="fixedPrice">Set to fix value</s-option>
-                  <s-option value="decreaseByAmout">Decrease by amount</s-option>
-                  <s-option value="increaseByAmout">Increase by amount</s-option>
+                  <s-option value="decreaseByAmout">
+                    Decrease by amount
+                  </s-option>
+                  <s-option value="increaseByAmout">
+                    Increase by amount
+                  </s-option>
                   <s-option value="setCompareAtPriceAsCurrentPrice">
                     Set compare at price as current price
                   </s-option>
                 </s-select>
 
-                {compareAtPriceEditMethod !== "setCompareAtPriceAsCurrentPrice" && (
+                {compareAtPriceEditMethod !==
+                  "setCompareAtPriceAsCurrentPrice" && (
                   <s-number-field
                     label="Value"
                     value={compareAtPriceValue}
@@ -254,6 +269,7 @@ export function FieldEditorSection() {
                         ? "%"
                         : "$"
                     }
+                    error={errors.compareAtPriceValue}
                   />
                 )}
               </s-stack>

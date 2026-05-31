@@ -1,6 +1,10 @@
 import { useOperationStore } from "app/stores/operation.store";
 
-export function OperationNameSection() {
+type OperationNameSectionProps = {
+  error?: string;
+};
+
+export function OperationNameSection({ error }: OperationNameSectionProps) {
   const operationName = useOperationStore((state) => state.operationName);
 
   const onOperationNameChange = useOperationStore(
@@ -17,6 +21,7 @@ export function OperationNameSection() {
         onInput={onOperationNameChange}
         placeholder="New operation"
         required
+        error={error}
       />
     </s-section>
   );

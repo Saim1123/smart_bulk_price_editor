@@ -1,6 +1,16 @@
 import { useOperationStore } from "app/stores/operation.store";
+import { SCHEDULE_TIME_OPTIONS } from "app/utils/schedule_time";
 
-export function ScheduleSection() {
+type ScheduleSectionProps = {
+  errors?: {
+    scheduledDate?: string;
+    scheduledTime?: string;
+    revertDate?: string;
+    revertClockTime?: string;
+  };
+};
+
+export function ScheduleSection({ errors = {} }: ScheduleSectionProps) {
   const startTime = useOperationStore((state) => state.startTime);
   const onStartTimeChange = useOperationStore(
     (state) => state.onStartTimeChange,
@@ -8,6 +18,10 @@ export function ScheduleSection() {
   const scheduledDate = useOperationStore((state) => state.scheduledDate);
   const onScheduledDateChange = useOperationStore(
     (state) => state.onScheduledDateChange,
+  );
+  const scheduledTime = useOperationStore((state) => state.scheduledTime);
+  const onScheduledTimeChange = useOperationStore(
+    (state) => state.onScheduledTimeChange,
   );
 
   const revertTime = useOperationStore((state) => state.revertTime);
@@ -17,6 +31,10 @@ export function ScheduleSection() {
   const revertDate = useOperationStore((state) => state.revertDate);
   const onRevertDateChange = useOperationStore(
     (state) => state.onRevertDateChange,
+  );
+  const revertClockTime = useOperationStore((state) => state.revertClockTime);
+  const onRevertClockTimeChange = useOperationStore(
+    (state) => state.onRevertClockTimeChange,
   );
 
   return (
@@ -41,7 +59,21 @@ export function ScheduleSection() {
                 value={scheduledDate}
                 onChange={onScheduledDateChange}
                 onInput={onScheduledDateChange}
+                error={errors.scheduledDate}
               />
+              <s-select
+                label="Schedule time"
+                value={scheduledTime}
+                onChange={onScheduledTimeChange}
+                error={errors.scheduledTime}
+              >
+                <s-option value="">Select a time</s-option>
+                {SCHEDULE_TIME_OPTIONS.map((option) => (
+                  <s-option key={option.value} value={option.value}>
+                    {option.label}
+                  </s-option>
+                ))}
+              </s-select>
               <s-date-picker
                 type="single"
                 name="appointment-date"
@@ -69,7 +101,21 @@ export function ScheduleSection() {
                 value={revertDate}
                 onChange={onRevertDateChange}
                 onInput={onRevertDateChange}
+                error={errors.revertDate}
               />
+              <s-select
+                label="Revert time"
+                value={revertClockTime}
+                onChange={onRevertClockTimeChange}
+                error={errors.revertClockTime}
+              >
+                <s-option value="">Select a time</s-option>
+                {SCHEDULE_TIME_OPTIONS.map((option) => (
+                  <s-option key={option.value} value={option.value}>
+                    {option.label}
+                  </s-option>
+                ))}
+              </s-select>
               <s-date-picker
                 type="single"
                 name="appointment-date"
