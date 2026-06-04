@@ -1,4 +1,9 @@
-export function HomeHero() {
+type HomeHeroProps = {
+  onRunPending: () => void;
+  isRunning: boolean;
+};
+
+export function HomeHero({ onRunPending, isRunning }: HomeHeroProps) {
   return (
     <s-section>
       <s-grid
@@ -11,9 +16,11 @@ export function HomeHero() {
             Create scheduled price changes, monitor completed jobs, and see
             which operations have already been reverted from one place.
           </s-paragraph>
-          <s-button href="/app/operations/new" variant="primary">
-            Create new operation
-          </s-button>
+          <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+            <s-button href="/app/operations/new" variant="primary">
+              Create new operation
+            </s-button>
+          </div>
         </s-stack>
       </s-grid>
     </s-section>

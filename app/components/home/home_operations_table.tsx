@@ -13,6 +13,21 @@ function formatDate(value: string | null) {
   }).format(new Date(value));
 }
 
+function formatScheduledValue(operation: OperationListItem) {
+  if (
+    operation.status === "PENDING" &&
+    operation.scheduledAt &&
+    Math.abs(
+      new Date(operation.scheduledAt).getTime() -
+        new Date(operation.createdAt).getTime(),
+    ) <= 60_000
+  ) {
+    return "Now";
+  }
+
+  return formatDate(operation.scheduledAt);
+}
+
 function getStatusTone(status: string) {
   switch (status) {
     case "COMPLETED":
@@ -84,7 +99,7 @@ export function HomeOperationsTable({
                       {formatStatus(operation.status)}
                     </s-badge>
                   </s-table-cell>
-                  <s-table-cell>{formatDate(operation.scheduledAt)}</s-table-cell>
+                  <s-table-cell>{formatScheduledValue(operation)}</s-table-cell>
                   <s-table-cell>{formatDate(operation.revertAt)}</s-table-cell>
                   <s-table-cell>{formatDate(operation.createdAt)}</s-table-cell>
                 </s-table-row>
