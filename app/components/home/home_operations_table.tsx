@@ -15,12 +15,16 @@ function formatDate(value: string | null) {
 
 function formatScheduledValue(operation: OperationListItem) {
   if (
-    operation.status === "PENDING" &&
     operation.scheduledAt &&
     Math.abs(
       new Date(operation.scheduledAt).getTime() -
         new Date(operation.createdAt).getTime(),
-    ) <= 60_000
+    ) <= 60_000 &&
+    (!operation.completedAt ||
+      Math.abs(
+        new Date(operation.completedAt).getTime() -
+          new Date(operation.createdAt).getTime(),
+      ) <= 60_000)
   ) {
     return "Now";
   }
@@ -61,9 +65,7 @@ function formatOperationType(type: string) {
     .join(" ");
 }
 
-export function HomeOperationsTable({
-  operations,
-}: HomeOperationsTableProps) {
+export function HomeOperationsTable({ operations }: HomeOperationsTableProps) {
   return (
     <s-section>
       <div id="operations-table" style={{ marginBottom: "12px" }}>
@@ -116,9 +118,6 @@ export function HomeOperationsTable({
                 Create your first operation to start tracking scheduled and
                 completed bulk edits.
               </s-paragraph>
-              <s-button href="/app/operations/new" variant="primary">
-                Create new operation
-              </s-button>
             </s-stack>
           </s-box>
         </s-section>
