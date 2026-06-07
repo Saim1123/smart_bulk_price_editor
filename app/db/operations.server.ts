@@ -14,12 +14,14 @@ type CreateOperationData = {
 };
 
 export async function createOperation(data: CreateOperationData) {
+  const scheduledAt = data.scheduledAt ?? (data.isScheduled ? null : new Date());
+
   return prisma.operation.create({
     data: {
       shopId: data.shopId,
       name: data.name,
       filters: data.filters,
-      scheduledAt: data.scheduledAt,
+      scheduledAt,
       revertAt: data.revertAt,
       payload: data.payload,
       type: "PRICE_UPDATE",

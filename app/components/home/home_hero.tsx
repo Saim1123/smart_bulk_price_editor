@@ -1,9 +1,4 @@
-type HomeHeroProps = {
-  onRunPending: () => void;
-  isRunning: boolean;
-};
-
-export function HomeHero({ onRunPending, isRunning }: HomeHeroProps) {
+export function HomeHero() {
   return (
     <s-section>
       <s-grid
